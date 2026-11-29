@@ -193,7 +193,7 @@ Este projeto foi desenvolvido pela equipe TechProton como parte do projeto VibeE
 - Docker: `docker compose up -d` (MySQL 8 na porta 3306, usuário `root`, senha `bcd127`, já com todos os scripts).
 - MySQL instalado: `cd Scripts` e `mysql -u root -p --default-character-set=utf8mb4 < rodar_tudo.sql`.
 
-Ordem dos scripts: `Creates` → `Inserts` → `Procedures de inserts` → `TriggersAdministrador` → `TriggersUsers` → `SelectsUSER` → `migracao_perfil` → `migracao_adm_sincronizar` → `migracao_auth_usuario`. As demais `migracao_*.sql` só servem para bancos antigos (o `Creates.sql` atual já inclui tudo).
+Ordem dos scripts: `Creates` → `Inserts` → `Procedures de inserts` → `TriggersAdministrador` → `TriggersUsers` → `SelectsUSER` → `migracao_niveis` → `migracao_perfil` → `migracao_adm_sincronizar` → `migracao_auth_usuario`. As demais `migracao_*.sql` só servem para bancos antigos (o `Creates.sql` atual já inclui tudo).
 
 **2. APIs** (cada uma: `npm install`, copiar `.env.example` para `.env`, `npm start`):
 
@@ -214,3 +214,7 @@ Ordem dos scripts: `Creates` → `Inserts` → `Procedures de inserts` → `Trig
 ## Conteúdos extras
 
 `Scripts/conteudos_extras.sql` adiciona 9 conteúdos educativos (texto completo, XP, tempo de leitura, categoria e imagem) e corrige as imagens dos 3 conteúdos originais. É idempotente. As imagens usam loremflickr.com; para fotos definitivas, atualize a coluna `img`.
+
+### Níveis do usuário (1 a 50)
+
+`Scripts/migracao_niveis.sql` cadastra os 50 níveis do documento de progressão (nome e XP **cumulativo** de cada um) e cria os triggers `tgrUsuarioNivelInsert`/`tgrUsuarioNivelUpdate`: sempre que o `total_xp` do usuário muda, o `id_level` passa a ser o maior nível com `xp_necessario <= total_xp`. Também corrige os usuários já cadastrados. Pode ser rodado mais de uma vez. Em banco já existente, rode só esse arquivo.
