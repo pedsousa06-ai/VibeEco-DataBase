@@ -66,7 +66,8 @@ INNER JOIN (
     SELECT 49 AS numero_level, 'Guardião do Planeta' AS nome, 141500 AS xp_necessario UNION ALL
     SELECT 50 AS numero_level, 'Lenda da Sustentabilidade' AS nome, 146900 AS xp_necessario
 ) n ON n.numero_level = l.numero_level
-SET l.nome = n.nome, l.xp_necessario = n.xp_necessario;
+SET l.nome = n.nome, l.xp_necessario = n.xp_necessario
+WHERE l.id > 0; -- o WHERE com a chave primária evita o erro 1175 (safe update mode do Workbench)
 
 INSERT INTO tbl_level_user (nome, numero_level, xp_necessario)
 SELECT n.nome, n.numero_level, n.xp_necessario
@@ -163,4 +164,5 @@ SET u.id_level = (
     WHERE l.xp_necessario <= COALESCE(u.total_xp, 0)
     ORDER BY l.xp_necessario DESC, l.numero_level DESC
     LIMIT 1
-);
+)
+WHERE u.id > 0; -- idem: WHERE com a chave primária por causa do safe update mode
