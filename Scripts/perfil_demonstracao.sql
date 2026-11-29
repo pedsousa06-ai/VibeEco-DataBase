@@ -60,9 +60,7 @@ INSERT INTO tbl_usuario (
     data_ultimo_acesso, id_escolaridade, id_status,
     id_instituicao, id_nivel_acesso, id_level,
     exibir_ranking, nome_publico, curso, localizacao,
-    bio, matricula, idioma, tema, alto_contraste,
-    tamanho_fonte, animacoes, atividades_visiveis,
-    perfil_publico
+    bio, matricula
 )
 SELECT
     p.nome,
@@ -92,7 +90,6 @@ SELECT
     p.localizacao,
     p.bio,
     p.matricula,
-    'pt-BR',
     'claro',
     FALSE,
     'medio',

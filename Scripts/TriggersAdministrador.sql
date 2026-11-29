@@ -56,74 +56,52 @@ end$$
 -- a ordem é importante: primeiro são removidos os registros das tabelas
 -- dependentes e, por último, os registros principais.
 -- ---------------------------------------------------------------------
-
+delimiter $$
 drop trigger if exists trg_before_delete_usuario$$
 
 create trigger trg_before_delete_usuario
 before delete on tbl_usuario
 for each row
 begin
-    -- 1. remove os comentários publicados pelo usuário.
-    delete from tbl_post_comentario
-    where id_usuario = old.id;
-
-    -- 2. remove as curtidas feitas pelo usuário.
-    delete from tbl_post_curtida
-    where id_usuario = old.id;
-
-    -- 3. remove as notificações associadas ao usuário.
-    delete from tbl_notificacao
-    where id_usuario = old.id;
-
-    -- 4. remove os vínculos com as ofensivas pertencentes ao usuário.
-    --    essa exclusão precisa ocorrer antes da remoção das ofensivas.
+    -- 1. tabela de junção: precisa sair antes de usuario_missao,
+    --    usuario_conteudo_educativo e ofensiva
     delete from tbl_usuario_missao_usuario_conteudo_educativo_ofensiva
-    where id_ofensiva in (
-        select id
-        from tbl_ofensiva
-        where id_usuario = old.id
-    );
+    where id_usuario_missao in (select id from tbl_usuario_missao where id_usuario = old.id)
+       or id_usuario_conteudo_educativo in (select id from tbl_usuario_conteudo_educativo where id_usuario = old.id)
+       or id_ofensiva in (select id from tbl_ofensiva where id_usuario = old.id);
 
-    -- 5. remove as ofensivas do usuário.
-    delete from tbl_ofensiva
-    where id_usuario = old.id;
+    -- 2. tabelas de progresso/relacionamento do usuário
+    delete from tbl_usuario_etapa             where id_usuario = old.id;
+    delete from tbl_usuario_missao            where id_usuario = old.id;
+    delete from tbl_usuario_conteudo_educativo where id_usuario = old.id;
+    delete from tbl_usuario_premiacao         where id_usuario = old.id;
+    delete from tbl_usuario_desafio           where id_usuario = old.id;
+    delete from tbl_usuario_recompensa        where id_usuario = old.id;
+    delete from tbl_usuario_conquista         where id_usuario = old.id;
+    delete from tbl_usuario_grupo             where id_usuario = old.id;
 
-    -- 6. remove comentários feitos por outros usuários nos posts
-    --    que pertencem ao usuário que está sendo excluído.
+    -- 3. ofensivas, notificações, comentários e curtidas do usuário
+    delete from tbl_ofensiva        where id_usuario = old.id;
+    delete from tbl_notificacao     where id_usuario = old.id;
+    delete from tbl_post_comentario where id_usuario = old.id;
+    delete from tbl_post_curtida    where id_usuario = old.id;
+
+    -- 4. dependências dos posts do usuário (comentários e curtidas de outros,
+    --    categorias e anexos)
     delete from tbl_post_comentario
-    where id_post in (
-        select id
-        from tbl_post
-        where id_usuario = old.id
-    );
+    where id_post in (select id from tbl_post where id_usuario = old.id);
 
-    -- 7. remove curtidas feitas por outros usuários nesses posts.
     delete from tbl_post_curtida
-    where id_post in (
-        select id
-        from tbl_post
-        where id_usuario = old.id
-    );
+    where id_post in (select id from tbl_post where id_usuario = old.id);
 
-    -- 8. remove as categorias associadas aos posts do usuário.
     delete from tbl_post_categoria
-    where id_post in (
-        select id
-        from tbl_post
-        where id_usuario = old.id
-    );
+    where id_post in (select id from tbl_post where id_usuario = old.id);
 
-    -- 9. remove os anexos associados aos posts do usuário.
     delete from tbl_post_anexo
-    where id_post in (
-        select id
-        from tbl_post
-        where id_usuario = old.id
-    );
+    where id_post in (select id from tbl_post where id_usuario = old.id);
 
-    -- 10. por último, remove os posts do usuário.
-    delete from tbl_post
-    where id_usuario = old.id;
+    -- 5. por último, os posts
+    delete from tbl_post where id_usuario = old.id;
 end$$
 
 delimiter ;
