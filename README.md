@@ -215,6 +215,10 @@ Ordem dos scripts: `Creates` → `Inserts` → `Procedures de inserts` → `Trig
 
 `Scripts/conteudos_extras.sql` adiciona 9 conteúdos educativos (texto completo, XP, tempo de leitura, categoria e imagem) e corrige as imagens dos 3 conteúdos originais. É idempotente. As imagens usam loremflickr.com; para fotos definitivas, atualize a coluna `img`.
 
+### Dados completos (feed, conteúdos, missões e desafios)
+
+`Scripts/dados_completos.sql` complementa a demonstração: 6 conteúdos educativos (com categoria e anexos), 5 missões com etapas, dica e categoria, 4 desafios (2 individuais e 2 coletivos com meta de participantes) e 12 posts no feed com categoria, curtidas e comentários. Rode **depois** de `perfil_demonstracao.sql` (os autores dos posts vêm de lá). É idempotente e não apaga nada; as datas são relativas a hoje, então missões e desafios aparecem sempre em andamento.
+
 ### Níveis do usuário (1 a 50)
 
 `Scripts/migracao_niveis.sql` cadastra os 50 níveis do documento de progressão (nome e XP **cumulativo** de cada um) e cria os triggers `tgrUsuarioNivelInsert`/`tgrUsuarioNivelUpdate`: sempre que o `total_xp` do usuário muda, o `id_level` passa a ser o maior nível com `xp_necessario <= total_xp`. Também corrige os usuários já cadastrados. Pode ser rodado mais de uma vez. Em banco já existente, rode só esse arquivo.
